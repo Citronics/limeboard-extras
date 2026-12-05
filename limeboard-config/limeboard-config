@@ -58,7 +58,7 @@ overclock presets: default (the image's, 1574 MHz on an FP2), medium and high
 (one and two CPU steps higher) and yolo (full speed, safe with a strong supply
 or with the modem and the Wi-Fi off). The setting goes to
 /etc/default/citronics-power-budget and applies at once and at every boot; it
-needs a kernel with CPU power capping (the FP2 rc kernel).
+needs a kernel with CPU power capping (CONFIG_DTPM_CPU, as the FP2 6.12 kernel).
 """
 import os
 import re
