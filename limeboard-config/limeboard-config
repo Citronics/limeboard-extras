@@ -810,9 +810,12 @@ def cpu_steps():
 
 
 def level_budgets():
-    """{level: (MHz, uW)} for this board; empty without the energy model."""
+    """{level: (MHz, uW)} for this board; empty without the energy model or
+    the default budget."""
     steps = cpu_steps()
-    default_uw = budget_setting(BUDGET_SCRIPT)
+    # citronics-lime-fp2 2.15+ keeps its default in DEFAULT_BUDGET_UW
+    default_uw = (budget_setting(BUDGET_SCRIPT, "DEFAULT_BUDGET_UW")
+                  or budget_setting(BUDGET_SCRIPT))
     if not steps or not default_uw:
         return {}
     base = max((i for i, (_, uw) in enumerate(steps) if uw <= int(default_uw)), default=0)
@@ -841,7 +844,10 @@ def cpu_budget_show():
     if levels:
         print("levels: " + ", ".join(f"{name} {levels[name][0]} MHz" for name in LEVELS))
     elif budget_zone() is not None:
-        print("levels: run it with sudo to list them")
+        if os.geteuid() != 0:
+            print("levels: run it with sudo to list them")
+        else:
+            print("levels: unknown, no energy model or default budget found")
 
 
 def cpu_budget_set(level):
@@ -853,7 +859,9 @@ def cpu_budget_set(level):
     else:
         levels = level_budgets()
         if not levels:
-            sys.exit("limeboard-config: this kernel has no CPU power capping")
+            if budget_zone() is None:
+                sys.exit("limeboard-config: this kernel has no CPU power capping")
+            sys.exit("limeboard-config: no energy model or default budget found")
         with open(BUDGET_DEFAULT, "w") as f:
             f.write("# Written by limeboard-config cpu-budget\n"
                     f"LEVEL={level}\nCPU_BUDGET_UW={levels[level][1]}\n")
