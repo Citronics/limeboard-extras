@@ -9,9 +9,9 @@
     limeboard-config firmware          the STM32 firmware: running and shipped versions
     limeboard-config firmware update   flash the shipped firmware when newer (--force: any)
     limeboard-config firmware install [FILE]
-                                       replace the board's firmware (e.g. the CircuitPython
-                                       it ships with) by the shipped one, or by FILE, a
-                                       custom firmware .bin (backup in /var/backups/limeboard)
+                                       replace the board's firmware (e.g. CircuitPython) by the
+                                       shipped one, or by FILE, a custom firmware .bin (backup
+                                       in /var/backups/limeboard)
     limeboard-config ha                the Home Assistant agent (limeboard-ha): on or off, broker
     limeboard-config ha setup          set the MQTT broker, user and password (asked, not
                                        echoed), then turn the agent on; --host H --port P
@@ -371,7 +371,7 @@ def version_tuple(version):
 
 def other_firmware():
     """The sysfs directory of a Limeboard STM32 running other firmware, such
-    as the CircuitPython it ships with, recognised by its product name."""
+    as CircuitPython, recognised by its product name."""
     base = "/sys/bus/usb/devices"
     for name in sorted(os.listdir(base)):
         try:
@@ -524,8 +524,8 @@ def firmware(command=None, force=False, auto=False, image=None):
         flash_firmware(FIRMWARE, shipped)
         return
 
-    # install: replace whatever the STM32 runs (the Limeboard I/O firmware, the
-    # CircuitPython it ships with, the bootloader) with the shipped firmware or
+    # install: replace whatever the STM32 runs (the Limeboard I/O firmware,
+    # CircuitPython, the bootloader) with the shipped firmware or
     # with image, a custom firmware file
     if image is not None:
         if not os.path.isfile(image):
