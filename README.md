@@ -147,27 +147,32 @@ sudo limeboard-config enable serial-console     # adds serial_console=on to conf
 A login prompt then runs on `/dev/serial0`, also after resets of the STM32.
 It is off by default, as on a Pi: the UART is then free for HATs.
 
-**STM32 firmware.** The Limeboard ships with CircuitPython on its STM32,
-and keeps it: the Limeboard I/O firmware, which this guide needs, is
-opt-in. The images carry it, and one command replaces CircuitPython with it,
-saving the board's previous firmware in `/var/backups/limeboard` first:
+**STM32 firmware.** The Limeboard I/O firmware is the default firmware of
+the STM32. The images carry it, and a newer one shipped by a package upgrade
+goes onto the board by itself:
 
 ```sh
-sudo limeboard-config firmware install # CircuitPython -> Limeboard I/O firmware
 limeboard-config firmware              # running: 1.3, shipped: 1.3
 sudo limeboard-config firmware update  # flash the shipped one, about 5 s
 ```
 
-Once a board runs the Limeboard I/O firmware, a newer one shipped by a
-package upgrade goes onto it by itself; a board on CircuitPython is never
-flashed without that `install`. To go back to CircuitPython:
+A board running other firmware, such as CircuitPython, is never flashed
+without an explicit `install`. One command replaces that firmware with the
+Limeboard I/O firmware, saving it in `/var/backups/limeboard` first:
+
+```sh
+sudo limeboard-config firmware install # CircuitPython -> Limeboard I/O firmware
+```
+
+To go back to the previous firmware:
 `sudo limeboard-config firmware install /var/backups/limeboard/<date>/flash.bin`
-(the CIRCUITPY files are saved next to it, in `files/`).
+(for CircuitPython, the CIRCUITPY files are saved next to it, in `files/`).
 
 The update restarts the STM32 into its ROM bootloader, flashes it and waits
 for the firmware to come back, with the buses set up again. If the STM32 is
-left in its bootloader, run the update again. To reach the bootloader by
-hand, hold the user button while powering the board.
+left in its bootloader, run the update again. With the Limeboard I/O
+firmware, holding the user button while powering the board also starts the
+ROM bootloader.
 
 **Home Assistant agent.** `limeboard-ha` (opt-in, off until set up) shows
 the board, its LED, its button and the phone's sensors in Home Assistant:
